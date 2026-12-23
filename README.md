@@ -10,3 +10,19 @@ A small static signpost site for the living heirs of François Rabelais. Plain H
 - `CNAME` sets the custom domain. `fonts/` holds the three typefaces, under the SIL Open Font License.
 
 To try it locally: `npx serve`, or open `index.html` in a browser.
+
+## Going live
+
+1. In the repository, Settings, Pages: deploy from the `main` branch, root folder, with custom domain `rabelaisians.com`. Do this before changing DNS.
+2. At the domain's DNS provider, remove any parking records for the bare domain and `www`, then add:
+
+   | Type | Name | Value |
+   | --- | --- | --- |
+   | A | @ | 185.199.108.153 |
+   | A | @ | 185.199.109.153 |
+   | A | @ | 185.199.110.153 |
+   | A | @ | 185.199.111.153 |
+   | CNAME | www | chonsp.github.io |
+
+   Leave any MX (email) records alone. DNS changes can take up to a day.
+3. Once GitHub has issued the certificate, tick Enforce HTTPS on the same Pages screen.
