@@ -59,25 +59,32 @@ const mouse = (() => {
   // While drunk, a real mouse click is caught and handed to whatever the drawn pointer is on.
   // Keyboard clicks have detail 0 and touch clears the drunk class, so both pass untouched.
   const caught = e => e.isTrusted && root.classList.contains('drunk');
-  for (const type of ['mousedown', 'mouseup', 'auxclick', 'contextmenu', 'dblclick']) {
-    addEventListener(type, e => { if (caught(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  for (const type of ['mousedown', 'mouseup', 'dblclick']) {
+    addEventListener(type, e => { if (caught(e) && e.button !== 2) { e.preventDefault(); e.stopPropagation(); } }, true);
   }
   addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') root.classList.remove('drunk'); }, true);
-  addEventListener('click', e => {
-    if (!e.isTrusted || e.detail === 0) return;
+  const press = e => {
+    if (!e.isTrusted || (e.type === 'click' && e.detail === 0) || e.button === 2) return;
     const hitting = caught(e);
-    const target = (hitting ? document.elementFromPoint(fx, fy) : e.target)?.closest?.('a,button');
-    target ? stats.hits++ : stats.misses++;
+    const spot = hitting ? document.elementFromPoint(fx, fy) : e.target;
+    // Voice control, eye trackers and magnifiers follow the real pointer, so the Sober up button works there too.
+    const target = hitting && e.target.closest?.('#sober') || spot?.closest?.('a,button');
+    if (target) stats.hits++; else if (!spot?.closest?.('.door')) stats.misses++;
     if (!hitting) return;
     e.preventDefault(); e.stopPropagation();
-    target?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey }));
-  }, true);
+    const middle = e.button === 1;
+    target?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, ctrlKey: e.ctrlKey || middle, metaKey: e.metaKey || middle, shiftKey: e.shiftKey }));
+  };
+  addEventListener('click', press, true);
+  addEventListener('auxclick', press, true);
 
   const set = value => {
     drunk = value;
     try { sessionStorage.sober = drunk ? 'no' : 'yes'; } catch {}
     root.classList.remove('drunk'); unlight(); onChange();
   };
+  // The browser's own menu can only open at the real pointer, so asking for it sobers the mouse up.
+  addEventListener('contextmenu', e => { if (caught(e)) set(false); }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && drunk) set(false); });
   return {
     mix, stats,

@@ -15,7 +15,7 @@ const consult = () => {
   try {
     const l = new Intl.Locale(navigator.language);
     language = new Intl.DisplayNames(['en'], { type: 'language' }).of(l.language);
-    if (l.region) country = new Intl.DisplayNames(['en'], { type: 'region' }).of(l.region);
+    if (l.region) country = new Intl.DisplayNames(['en'], { type: 'region' }).of(l.region).replace(/^(?=United|Netherlands|Philippines|Bahamas|Maldives|Gambia|Dominican|Czech|.* Islands)/, 'the ');
   } catch {}
 
   // iPads claim to be Macs, but no Mac has a touch screen.
@@ -50,8 +50,12 @@ const consult = () => {
     before = Number(document.cookie.match(/(?:^|; )trinch=(\d+)/)?.[1] || 0);
     document.cookie = `trinch=${before + 1}; max-age=31536000; path=/; SameSite=Lax`;
   } catch {}
-  clues.push(['Your constancy', before ? `You have consulted me before. This makes ${before + 1}.` : 'We have not met before, or you have wiped your crumbs.', 'One cookie, holding one number.']);
+  clues.push(['Your constancy', before ? `You have consulted me before. This makes ${before + 1}.` : 'We have not met before, or you have wiped your crumbs.', 'One cookie, holding one number. The button below eats it.']);
 
-  const lead = `You are a ${humour} soul${city ? ` on ${city} time` : ' of no fixed address'}${device ? `, peering at ${device}` : ''}, and ${pick(['nobody’s fool but your own', 'better company than you let on', 'overdue a long lunch', 'plainly fond of a detour'])}.`;
+  // Rabelais never used one adjective where three would do.
+  const pool = ['well-buttered', 'cheese-minded', 'late-rising', 'soup-loyal', 'elbow-bending', 'sermon-dodging', 'pudding-hearted', 'gravy-literate', 'nap-prone', 'twice-lunched',
+    'mustard-tempered', 'crumb-bearing', 'cork-sniffing', 'gossip-proof', 'pie-faithful', 'queue-hating', 'bell-stealing', 'goose-fancying', 'belly-wise', 'fable-swallowing'];
+  const epithets = [1, 2, 3].map(() => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]).join(', ');
+  const lead = `You are a ${humour}, ${epithets} soul${city ? ` on ${city} time` : ' of no fixed address'}${device ? `, peering at ${device}` : ''}, and ${pick(['nobody’s fool but your own', 'better company than you let on', 'overdue a long lunch', 'plainly fond of a detour'])}.`;
   return { lead, clues };
 };
