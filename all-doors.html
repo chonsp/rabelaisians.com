@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All twenty doors · Rabelaisians</title>
+<meta name="description" content="Every door on Rabelaisians.com, with the lamps lit and the mouse sober.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar"><a class="brand" href="index.html">Rabel<span>aisians</span></a><nav><a href="index.html">Home</a><a href="all-doors.html" aria-current="page">All twenty doors</a><a href="about.html">About</a></nav></div></header>
+<main class="wrap">
+
+<h1>All twenty doors</h1>
+<p class="lead">The lamps are lit and the mouse is sober. Here is everything at once, which is cheating. The Bottle speaks only on the <a href="index.html">home page</a>.</p>
+<div class="doors" id="doors"></div>
+<noscript><p>The doors are hung by JavaScript, which is switched off here.</p></noscript>
+
+</main>
+<footer><div class="wrap">Rabelaisians.com is a free, independent signpost. It is not affiliated with any of the places behind its doors. Some are bawdy, and at least one sells wine.</div></footer>
+<script src="doors.js"></script>
+<script>document.getElementById('doors').innerHTML = DOORS.map(doorHTML).join('');</script>
+</body>
+</html>
