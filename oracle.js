@@ -45,8 +45,11 @@ const consult = () => {
   if (ms > 1500) clues.push(['Your weakness', `${fancied}.`, `You hung about at that door for ${Math.round(ms / 1000)} seconds.`]);
   clues.push(['Your sex', 'Whichever it was when you last looked.', 'No honest cookie knows this. Anyone who claims otherwise is selling something.']);
 
-  const before = Number(document.cookie.match(/(?:^|; )trinch=(\d+)/)?.[1] || 0);
-  document.cookie = `trinch=${before + 1}; max-age=31536000; path=/; SameSite=Lax`;
+  let before = 0;
+  try { // Some browsers and embedded previews refuse cookies outright.
+    before = Number(document.cookie.match(/(?:^|; )trinch=(\d+)/)?.[1] || 0);
+    document.cookie = `trinch=${before + 1}; max-age=31536000; path=/; SameSite=Lax`;
+  } catch {}
   clues.push(['Your constancy', before ? `You have consulted me before. This makes ${before + 1}.` : 'We have not met before, or you have wiped your crumbs.', 'One cookie, holding one number.']);
 
   const lead = `You are a ${humour} soul${city ? ` on ${city} time` : ' of no fixed address'}${device ? `, peering at ${device}` : ''}, and ${pick(['nobody’s fool but your own', 'better company than you let on', 'overdue a long lunch', 'plainly fond of a detour'])}.`;
