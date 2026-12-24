@@ -15,7 +15,11 @@ const mouse = (() => {
   const root = document.documentElement;
   // On a touch screen home.js applies the mix to the four doors instead. There, the two mixes
   // that would leave some doors where they are get left out.
-  const touch = !matchMedia('(any-pointer: fine)').matches;
+  // One test is not enough: phones with a stylus report a fine pointer, and phones asked for the desktop site hide their name.
+  const touch = !matchMedia('(any-pointer: fine)').matches
+    || matchMedia('(pointer: coarse)').matches
+    || /Android|iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.maxTouchPoints > 1 && /Macintosh|X11; Linux/.test(navigator.userAgent));
   const able = touch ? MIXES.filter(m => [[1, 1], [1, -1]].every(([x, y]) => String(m.to(x, y)) !== String([x, y]))) : MIXES;
   const mix = able[Math.floor(Math.random() * able.length)];
   const stats = { travelled: 0, misses: 0, hits: 0, astray: 0, used: false, lingered: {} };
@@ -24,7 +28,8 @@ const mouse = (() => {
   nose.innerHTML = '<svg viewBox="0 0 34 40" width="34" height="40" aria-hidden="true"><path d="M1 1l22 13-9 3 6 12-6 3-6-12-6 7z" fill="#C9A84C" stroke="#0D0D0D" stroke-width="1.5"/><circle cx="26" cy="31" r="6" fill="#6B1A2A" stroke="#F5EDD6"/></svg>';
   document.body.append(nose);
 
-  let drunk = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Reduced motion means no wandering pointer. A finger that opens the wrong door moves nothing, so it may still drink.
+  let drunk = touch || !matchMedia('(prefers-reduced-motion: reduce)').matches;
   try { if (sessionStorage.sober) drunk = sessionStorage.sober === 'no'; } catch {}
   let fx = 0, fy = 0, last = null, lit = [], over = null, since = 0, onChange = () => {};
 

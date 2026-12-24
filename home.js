@@ -3,7 +3,8 @@ const oracleDoor = DOORS.find(d => d.oracle);
 let hanging = [];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Phones and tablets show four closed doors, two by two, and open the chosen one underneath.
-const small = matchMedia('(max-width: 36rem), (pointer: coarse) and (hover: none) and (max-width: 86rem)');
+const narrow = matchMedia('(max-width: 36rem)');
+const small = () => mouse.touch || narrow.matches;
 
 // Puts the button on the Bottle's door, wherever that door has just been drawn.
 const cork = () => {
@@ -14,13 +15,13 @@ const cork = () => {
 
 const draw = () => {
   const four = [...hanging, oracleDoor];
-  $('doors').classList.toggle('shut', small.matches);
+  $('doors').classList.toggle('shut', small());
   $('room').hidden = true;
   $('room').innerHTML = '';
-  $('doors').innerHTML = small.matches
+  $('doors').innerHTML = small()
     ? four.map(d => `<button type="button" class="tile${d.oracle ? ' oracle' : ''}" aria-expanded="false" aria-controls="room"><svg viewBox="0 0 64 64" aria-hidden="true">${d.icon}</svg><span>${d.name}</span></button>`).join('')
     : four.map(doorHTML).join('');
-  $('lead').textContent = small.matches
+  $('lead').textContent = small()
     ? 'Four doors for the living heirs of François Rabelais, drawn afresh from twenty. Pick one.'
     : 'Four doors for the living heirs of François Rabelais. There are twenty, and they never hang the same way for long. Follow a link, or knock on a door’s name and see who answers.';
   cork();
@@ -28,10 +29,10 @@ const draw = () => {
 
 // A drunken finger misses by the same rules as a drunken mouse: the four doors sit at the corners
 // of a square, and the mix says which corner a tap lands on.
-const open = tapped => {
+const open = (tapped, stray) => {
   const four = [...hanging, oracleDoor];
   let landed = tapped;
-  if (mouse.touch && mouse.drunk) {
+  if (stray) {
     const [x, y] = mouse.mix.to(tapped % 2 ? 1 : -1, tapped > 1 ? 1 : -1);
     landed = (y > 0 ? 2 : 0) + (x > 0 ? 1 : 0);
     mouse.stats.astray++;
@@ -49,7 +50,8 @@ const open = tapped => {
 };
 $('doors').addEventListener('click', e => {
   const tile = e.target.closest('.tile');
-  if (tile) open([...$('doors').children].indexOf(tile));
+  // Keyboards and screen readers click with detail 0, and mouse.js hands on clicks of its own: neither is a finger.
+  if (tile) open([...$('doors').children].indexOf(tile), mouse.touch && mouse.drunk && e.isTrusted && e.detail > 0);
 });
 
 const hang = () => {
@@ -60,7 +62,7 @@ const hang = () => {
   draw();
   $('reading').hidden = true;
 };
-small.addEventListener('change', draw);
+narrow.addEventListener('change', draw);
 
 const reveal = () => {
   const { lead, clues } = consult(), box = $('reading');
@@ -96,7 +98,7 @@ const beast = mouse.touch ? 'finger' : 'mouse';
     if (settled) tally(`${beast}: ${mouse.drunk ? 'drunk again' : 'sober'}`);
     settled = true;
     $('mouse-says').textContent = !mouse.drunk ? `${mouse.touch ? 'Your' : 'The'} ${beast} is sober, and no fun at all.`
-      : mouse.touch ? `Your finger has been drinking: ${mouse.mix.says}.`
+      : mouse.touch ? `Your finger has been drinking: ${mouse.mix.says}. Tap a door and see which one opens.`
       : `The mouse has been drinking: ${mouse.mix.says}. Press Escape if you feel unwell.`;
     $('sober').textContent = mouse.drunk ? `Sober up the ${beast}` : `Buy the ${beast} a drink`;
     $('doors').classList.toggle('sway', mouse.touch && mouse.drunk);
