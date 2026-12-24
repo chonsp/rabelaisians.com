@@ -100,7 +100,7 @@ const beast = mouse.touch ? 'finger' : 'mouse';
     $('mouse-says').textContent = !mouse.drunk ? `${mouse.touch ? 'Your' : 'The'} ${beast} is sober, and no fun at all.`
       : mouse.touch ? `Your finger has been drinking: ${mouse.mix.says}. Tap a door and see which one opens.`
       : `The mouse has been drinking: ${mouse.mix.says}. Press Escape if you feel unwell.`;
-    $('sober').textContent = mouse.drunk ? `Sober up the ${beast}` : `Buy the ${beast} a drink`;
+    $('sober').textContent = mouse.drunk ? `Sober up the ${beast}` : `Give the ${beast} a drink`;
     $('doors').classList.toggle('sway', mouse.touch && mouse.drunk);
   });
 }
