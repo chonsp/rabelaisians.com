@@ -40,10 +40,14 @@ const reveal = () => {
 
 $('again').addEventListener('click', () => { hang(); $('carpenter').textContent = `Hung: ${hanging.map(d => d.name).join(', ')}.`; $('doors').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); });
 $('sober').addEventListener('click', mouse.toggle);
+let settled = false;
 // Phones have no mouse to scramble.
 if (matchMedia('(any-pointer: fine)').matches) {
   $('sober').hidden = false;
   mouse.watch(() => {
+    // Escape, the button and a right-click all end up here; the first call is only the page opening.
+    if (settled) tally(mouse.drunk ? 'mouse: drunk again' : 'mouse: sober');
+    settled = true;
     $('mouse-says').textContent = mouse.drunk ? `The mouse has been drinking: ${mouse.mix.says}. Press Escape if you feel unwell.` : 'The mouse is sober, and no fun at all.';
     $('sober').textContent = mouse.drunk ? 'Sober up the mouse' : 'Buy the mouse a drink';
   });
