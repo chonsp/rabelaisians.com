@@ -33,7 +33,7 @@ const DOORS = [
             ['https://theyesmen.org/', 'The Yes Men', 'impostors in very good suits']],
     icon: '<path d="M12 34c2-14 8-22 14-22 2 6 4 10 6 14 2-4 4-8 6-14 6 0 12 8 14 22M12 34c6-4 12-2 20 4 8-6 14-8 20-4M16 38c0 10 7 16 16 16s16-6 16-16"/><circle cx="26" cy="10" r="2.5"/><circle cx="38" cy="10" r="2.5"/><circle cx="10" cy="37" r="2.5"/><circle cx="54" cy="37" r="2.5"/>' },
   { id: 'improbable', name: 'The Faculty of Follies', from: 'Book V, chapter 22',
-    text: 'Officers of Queen Whims ploughed the sand and shaved asses for wool. Science carries on.',
+    text: 'Officers of Queen Whims ploughed the sand and sheared asses for wool. Science carries on.',
     links: [['https://improbable.com/ig/about-the-ig-nobel-prizes/', 'The Ig Nobel Prizes', 'research that makes you laugh, then think'],
             ['https://improbable.com/', 'Improbable Research', 'the rest of the evidence']],
     icon: '<path d="M26 8h12M28 8v16L14 50a4 4 0 0 0 4 6h28a4 4 0 0 0 4-6L36 24V8M20 40h24"/><circle cx="28" cy="48" r="2"/><circle cx="37" cy="45" r="2.5"/><circle cx="44" cy="12" r="2"/>' },
