@@ -62,6 +62,24 @@ button:hover,button.hov{background:var(--gold);color:var(--black)}
 .reading dt,.reading dd{animation:reveal .6s both}
 @keyframes reveal{from{opacity:0;transform:translateY(.5rem)}}
 
+/* Phones and tablets: four closed doors, two by two, with the open one underneath. */
+.doors.shut{grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;max-width:34rem;margin-inline:auto}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-height:8.4rem;padding:1.1rem .6rem .6rem;background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:6rem 6rem 0 0/4.5rem 4.5rem 0 0;color:var(--gold);font:500 1.3rem/1.1 'Cormorant Garamond',serif;letter-spacing:0;text-transform:none}
+.tile svg{width:3.2rem;height:3.2rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile.oracle{background:var(--wine);color:var(--cream)}
+.tile:hover{background:var(--card);color:var(--gold)}
+.tile.oracle:hover{background:var(--wine);color:var(--cream)}
+@media(hover:hover){html:not(.drunk) .tile:hover{background:#3a342a;color:var(--cream)}html:not(.drunk) .tile.oracle:hover{background:#86273b}}
+.tile.hov,.tile[aria-expanded=true],.tile[aria-expanded=true]:hover{background:#3a342a;color:var(--cream);border-color:var(--gold)}
+.tile.oracle.hov,.tile.oracle[aria-expanded=true],.tile.oracle[aria-expanded=true]:hover{background:#86273b}
+.shut.sway .tile{animation:sway 4.5s ease-in-out infinite alternate;transform-origin:50% 100%}
+.shut.sway .tile:nth-child(2){animation-delay:-1.6s}.shut.sway .tile:nth-child(3){animation-delay:-3.1s}.shut.sway .tile:nth-child(4){animation-delay:-2.3s}
+@keyframes sway{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+.room{max-width:34rem;margin:1rem auto 0;scroll-margin:1rem}
+.oops{margin:0 0 .8rem;text-align:center;font:italic 1.25rem/1.35 'Cormorant Garamond',serif}
+.oops:empty{display:none}
+@media(max-width:36rem){.bar{padding-block:.8rem}main.wrap{padding-block:1rem 2.5rem}h1{font-size:1.55rem}.lead{font-size:1.2rem;line-height:1.3}.under{gap:.6rem 1rem;margin-top:.7rem}.under p{flex-basis:100%}#mouse-says{font-size:.95rem}}
+
 /* The wayward mouse. mouse.js adds .drunk only once a real mouse moves. */
 html.drunk,html.drunk *{cursor:none!important}
 #nose{position:fixed;left:0;top:0;width:34px;height:40px;pointer-events:none;z-index:99;display:none;filter:drop-shadow(0 2px 3px #000)}

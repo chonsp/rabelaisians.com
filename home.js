@@ -1,19 +1,66 @@
 const $ = id => document.getElementById(id);
 const oracleDoor = DOORS.find(d => d.oracle);
 let hanging = [];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Phones and tablets show four closed doors, two by two, and open the chosen one underneath.
+const small = matchMedia('(max-width: 36rem), (pointer: coarse) and (hover: none) and (max-width: 86rem)');
+
+// Puts the button on the Bottle's door, wherever that door has just been drawn.
+const cork = () => {
+  $('oracle')?.querySelector('ul').insertAdjacentHTML('beforebegin',
+    '<button id="guess" type="button">Guess who I am</button><p class="small">It reads only what your browser tells any page, sends it nowhere, and sets one cookie.</p>');
+  $('guess')?.addEventListener('click', reveal);
+};
+
+const draw = () => {
+  const four = [...hanging, oracleDoor];
+  $('doors').classList.toggle('shut', small.matches);
+  $('room').hidden = true;
+  $('room').innerHTML = '';
+  $('doors').innerHTML = small.matches
+    ? four.map(d => `<button type="button" class="tile${d.oracle ? ' oracle' : ''}" aria-expanded="false" aria-controls="room"><svg viewBox="0 0 64 64" aria-hidden="true">${d.icon}</svg><span>${d.name}</span></button>`).join('')
+    : four.map(doorHTML).join('');
+  $('lead').textContent = small.matches
+    ? 'Four doors for the living heirs of François Rabelais, drawn afresh from twenty. Pick one.'
+    : 'Four doors for the living heirs of François Rabelais. There are twenty, and they never hang the same way for long. Follow a link, or knock on a door’s name and see who answers.';
+  cork();
+};
+
+// A drunken finger misses by the same rules as a drunken mouse: the four doors sit at the corners
+// of a square, and the mix says which corner a tap lands on.
+const open = tapped => {
+  const four = [...hanging, oracleDoor];
+  let landed = tapped;
+  if (mouse.touch && mouse.drunk) {
+    const [x, y] = mouse.mix.to(tapped % 2 ? 1 : -1, tapped > 1 ? 1 : -1);
+    landed = (y > 0 ? 2 : 0) + (x > 0 ? 1 : 0);
+    mouse.stats.astray++;
+  }
+  tally(`opened: ${four[landed].id}`);
+  const tiles = [...$('doors').children];
+  tiles.forEach((t, i) => t.setAttribute('aria-expanded', i === landed));
+  $('room').innerHTML = `<p class="oops" role="status"></p>${doorHTML(four[landed])}`;
+  $('room').hidden = false;
+  $('room').querySelector('.oops').textContent = landed === tapped ? ''
+    : `You reached for ${four[tapped].name}. Your finger opened ${four[landed].name}.`;
+  cork();
+  $('reading').hidden = true;
+  $('room').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+};
+$('doors').addEventListener('click', e => {
+  const tile = e.target.closest('.tile');
+  if (tile) open([...$('doors').children].indexOf(tile));
+});
 
 const hang = () => {
   // Doors just seen are left out of the next draw, so the button always brings new ones.
   const pool = DOORS.filter(d => !d.oracle && !hanging.includes(d));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
   hanging = pool.slice(0, 3);
-  $('doors').innerHTML = [...hanging, oracleDoor].map(doorHTML).join('');
-  $('oracle').querySelector('ul').insertAdjacentHTML('beforebegin',
-    '<button id="guess" type="button">Guess who I am</button><p class="small">It reads only what your browser tells any page, sends it nowhere, and sets one cookie.</p>');
-  $('guess').addEventListener('click', reveal);
+  draw();
   $('reading').hidden = true;
 };
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+small.addEventListener('change', draw);
 
 const reveal = () => {
   const { lead, clues } = consult(), box = $('reading');
@@ -41,15 +88,18 @@ const reveal = () => {
 $('again').addEventListener('click', () => { hang(); $('carpenter').textContent = `Hung: ${hanging.map(d => d.name).join(', ')}.`; $('doors').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); });
 $('sober').addEventListener('click', mouse.toggle);
 let settled = false;
-// Phones have no mouse to scramble.
-if (matchMedia('(any-pointer: fine)').matches) {
-  $('sober').hidden = false;
+$('sober').hidden = false;
+const beast = mouse.touch ? 'finger' : 'mouse';
+{
   mouse.watch(() => {
     // Escape, the button and a right-click all end up here; the first call is only the page opening.
-    if (settled) tally(mouse.drunk ? 'mouse: drunk again' : 'mouse: sober');
+    if (settled) tally(`${beast}: ${mouse.drunk ? 'drunk again' : 'sober'}`);
     settled = true;
-    $('mouse-says').textContent = mouse.drunk ? `The mouse has been drinking: ${mouse.mix.says}. Press Escape if you feel unwell.` : 'The mouse is sober, and no fun at all.';
-    $('sober').textContent = mouse.drunk ? 'Sober up the mouse' : 'Buy the mouse a drink';
+    $('mouse-says').textContent = !mouse.drunk ? `${mouse.touch ? 'Your' : 'The'} ${beast} is sober, and no fun at all.`
+      : mouse.touch ? `Your finger has been drinking: ${mouse.mix.says}.`
+      : `The mouse has been drinking: ${mouse.mix.says}. Press Escape if you feel unwell.`;
+    $('sober').textContent = mouse.drunk ? `Sober up the ${beast}` : `Buy the ${beast} a drink`;
+    $('doors').classList.toggle('sway', mouse.touch && mouse.drunk);
   });
-} else $('mouse-says').innerHTML = 'Your finger, alas, is sober. <a href="#oracle">Go straight to the Bottle</a>';
+}
 hang();

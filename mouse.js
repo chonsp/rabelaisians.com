@@ -1,6 +1,6 @@
 // The wayward mouse. A web page cannot move the real pointer, so this hides it and draws another
 // whose position is the real one mirrored, swapped or turned about the middle of the window.
-// Touch and keyboard are never affected. Escape, or the Sober up button, puts everything right.
+// Touch has its own version of the joke, in home.js. Keyboards are never affected. Escape, or the Sober up button, puts everything right.
 const mouse = (() => {
   // x and y run from -1 to 1 across the window.
   const MIXES = [
@@ -13,8 +13,12 @@ const mouse = (() => {
     { says: 'up is left, and left is down', to: (x, y) => [y, -x] },
   ];
   const root = document.documentElement;
-  const mix = MIXES[Math.floor(Math.random() * MIXES.length)];
-  const stats = { travelled: 0, misses: 0, hits: 0, used: false, lingered: {} };
+  // On a touch screen home.js applies the mix to the four doors instead. There, the two mixes
+  // that would leave some doors where they are get left out.
+  const touch = !matchMedia('(any-pointer: fine)').matches;
+  const able = touch ? MIXES.filter(m => [[1, 1], [1, -1]].every(([x, y]) => String(m.to(x, y)) !== String([x, y]))) : MIXES;
+  const mix = able[Math.floor(Math.random() * able.length)];
+  const stats = { travelled: 0, misses: 0, hits: 0, astray: 0, used: false, lingered: {} };
   const nose = document.createElement('div');
   nose.id = 'nose';
   nose.innerHTML = '<svg viewBox="0 0 34 40" width="34" height="40" aria-hidden="true"><path d="M1 1l22 13-9 3 6 12-6 3-6-12-6 7z" fill="#C9A84C" stroke="#0D0D0D" stroke-width="1.5"/><circle cx="26" cy="31" r="6" fill="#6B1A2A" stroke="#F5EDD6"/></svg>';
@@ -87,7 +91,7 @@ const mouse = (() => {
   addEventListener('contextmenu', e => { if (caught(e)) set(false); }, true);
   addEventListener('keydown', e => { if (e.key === 'Escape' && drunk) set(false); });
   return {
-    mix, stats,
+    mix, stats, touch,
     get drunk() { return drunk; },
     toggle: () => set(!drunk),
     watch: f => { onChange = f; f(); },

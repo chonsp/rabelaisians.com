@@ -1,5 +1,5 @@
 // Counts what visitors choose, through GoatCounter, which sets no cookies. Never sends the Bottle's guesses.
-// Names in the dashboard: "door: games > worldconkerchampionships.com", "secret: games", "bottle: guess", "mouse: sober".
+// Names in the dashboard: "door: games > worldconkerchampionships.com", "secret: games", "opened: games" (phones), "bottle: guess", "mouse: sober".
 const tally = path => window.goatcounter?.count?.({ path, title: path, event: true });
 const chosen = e => {
   if (e.type === 'auxclick' && e.button !== 1) return;
