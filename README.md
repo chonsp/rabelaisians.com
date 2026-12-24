@@ -9,6 +9,7 @@ A small static signpost site for the living heirs of François Rabelais. Plain H
 - `count.js` counts door, Bottle and mouse choices in GoatCounter (rabelaisians.goatcounter.com).
 - `all-doors.html` shows every door at once, which is handy for checking links.
 - `sitemap.xml` and `robots.txt` are for search engines. `share.png` is the picture shown when a link to the site is shared.
+- The `.txt` file with a long random name is a public IndexNow key. It lets Bing and others accept notices that a page changed.
 - `CNAME` sets the custom domain. `fonts/` holds the three typefaces, under the SIL Open Font License.
 
 To try it locally: `npx serve`, or open `index.html` in a browser.
