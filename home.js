@@ -75,7 +75,7 @@ const reveal = () => {
     dd.append(small); box.querySelector('dl').append(dt, dd);
   });
   const answer = text => { $('verdict').textContent = text; $('verdict').focus({ preventScroll: true }); $('right').remove(); $('wrong').remove(); };
-  $('right').addEventListener('click', () => answer('Naturally. The Bottle accepts payment in bottles.'));
+  $('right').addEventListener('click', () => answer('Naturally. The Bottle is never wrong before lunch.'));
   $('wrong').addEventListener('click', () => answer('Naturally. It is a bottle.'));
   $('forget').addEventListener('click', () => {
     try { document.cookie = 'trinch=; max-age=0; path=/; SameSite=Lax'; } catch {}
