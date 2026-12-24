@@ -4,7 +4,7 @@ A small static signpost site for the living heirs of François Rabelais. Plain H
 
 - `doors.js` holds all twenty doors: names, words, links, drawings and the `secret` place each name leads to. Edit a door here and it changes everywhere.
 - `home.js` hangs three random doors plus the Holy Bottle, which is always last.
-- `mouse.js` scrambles the mouse in one of seven ways. Escape, a right-click or the button restores it; touch and keyboard are unaffected.
+- `mouse.js` scrambles the mouse in one of seven ways. Escape, a right-click or the button restores it; keyboards are unaffected. On touch screens `home.js` applies the same mix to the four doors, so a tap opens the wrong one.
 - `oracle.js` makes the Bottle's guesses inside the visitor's browser. Nothing is sent anywhere. It sets one cookie, `trinch`, when the button is pressed.
 - `all-doors.html` shows every door at once, which is handy for checking links.
 - `CNAME` sets the custom domain. `fonts/` holds the three typefaces, under the SIL Open Font License.

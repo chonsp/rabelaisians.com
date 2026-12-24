@@ -29,7 +29,7 @@ const consult = () => {
   const [humour, why] = flustered ? ['choleric', `You have clicked on nothing at all ${s.misses} times.`]
     : hour < 5 ? ['melancholic', 'Only the melancholy and the thirsty are awake at this hour.']
     : s.used && s.travelled < 2500 ? ['phlegmatic', 'Your mouse has barely stirred. A calm soul, or asleep.']
-    : ['sanguine', s.used ? `Your mouse has run ${Math.round(s.travelled).toLocaleString('en')} pixels, and not in anger.` : 'You found the button without a mouse. Unflappable.'];
+    : ['sanguine', s.used ? `Your mouse has run ${Math.round(s.travelled).toLocaleString('en')} pixels, and not in anger.` : s.astray ? `Your finger went astray ${s.astray === 1 ? 'once' : s.astray + ' times'} and you kept going.` : 'You found the button without a mouse. Unflappable.'];
   clues.push(['Your humour', `${humour[0].toUpperCase() + humour.slice(1)}.`, `${why} Dr Rabelais, a physician, would have recognised it at once.`]);
 
   if (city) clues.push(['Your whereabouts', `Somewhere that keeps ${city} time.`, 'Your browser tells every page its time zone.']);
